@@ -218,11 +218,12 @@ retry:
         FALLTHROUGH;
 #endif
 
-#if defined(USE_ACC_SPI_ICM42605) || defined(USE_ACC_SPI_ICM42688P) || defined(USE_ACCGYRO_IIM42652) || defined(USE_ACCGYRO_IIM42653)
+#if defined(USE_ACC_SPI_ICM42605) || defined(USE_ACC_SPI_ICM42688P) || defined(USE_ACCGYRO_IIM42652) || defined(USE_ACCGYRO_IIM42653) || defined(USE_ACCGYRO_ICM40608)
     case ACC_ICM42605:
     case ACC_ICM42688P:
     case ACC_IIM42652:
     case ACC_IIM42653:
+    case ACC_ICM40608:
         if (icm426xxSpiAccDetect(dev)) {
             switch (dev->mpuDetectionResult.sensor) {
             case ICM_42605_SPI:
@@ -236,6 +237,10 @@ retry:
                 break;
             case IIM_42653_SPI:
                 accHardware = ACC_IIM42653;
+                break;
+            case ICM_40608_SPI:
+                // Report as ICM40609D so BF Configurator shows a recognizable name.
+                accHardware = ACC_ICM40609D;
                 break;
             default:
                 accHardware = ACC_NONE;
@@ -297,6 +302,34 @@ retry:
     case ACC_LSM6DSV16X:
         if (lsm6dsv16xSpiAccDetect(dev)) {
             accHardware = ACC_LSM6DSV16X;
+            break;
+        }
+        FALLTHROUGH;
+#endif
+
+#ifdef USE_ACCGYRO_LSM6DSK320X
+    case ACC_LSM6DSK320X:
+        if (lsm6dsk320xSpiAccDetect(dev)) {
+            // Report as LSM6DSV16X so older Configurators (which don't know LSM6DSK320X enum index) display it correctly.
+            accHardware = ACC_LSM6DSV16X;
+            break;
+        }
+        FALLTHROUGH;
+#endif
+
+#ifdef USE_ACCGYRO_SCS3304
+    case ACC_SCS3304:
+        if (scs3304SpiAccDetect(dev)) {
+            accHardware = ACC_SCS3304;
+            break;
+        }
+        FALLTHROUGH;
+#endif
+
+#ifdef USE_ACCGYRO_SCS3302
+    case ACC_SCS3302:
+        if (scs3302SpiAccDetect(dev)) {
+            accHardware = ACC_SCS3302;
             break;
         }
         FALLTHROUGH;

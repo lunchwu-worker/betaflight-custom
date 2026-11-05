@@ -311,12 +311,16 @@ void gyroInitSensor(gyroSensor_t *gyroSensor, const gyroDeviceConfig_t *config)
     case GYRO_MPU9250:
     case GYRO_LSM6DSO:
     case GYRO_LSM6DSV16X:
+    case GYRO_LSM6DSK320X:
+    case GYRO_SCS3304:
+    case GYRO_SCS3302:
     case GYRO_ICM42688P:
     case GYRO_IIM42652:
     case GYRO_IIM42653:
     case GYRO_ICM42605:
     case GYRO_ICM45686:
     case GYRO_ICM45605:
+    case GYRO_ICM40608:
         gyroSensor->gyroDev.gyroHasOverflowProtection = true;
         break;
 
@@ -429,11 +433,12 @@ STATIC_UNIT_TESTED gyroHardware_e gyroDetect(gyroDev_t *dev)
         FALLTHROUGH;
 #endif
 
-#if defined(USE_GYRO_SPI_ICM42605) || defined(USE_GYRO_SPI_ICM42688P) || defined(USE_ACCGYRO_IIM42652) || defined(USE_ACCGYRO_IIM42653)
+#if defined(USE_GYRO_SPI_ICM42605) || defined(USE_GYRO_SPI_ICM42688P) || defined(USE_ACCGYRO_IIM42652) || defined(USE_ACCGYRO_IIM42653) || defined(USE_ACCGYRO_ICM40608)
     case GYRO_ICM42605:
     case GYRO_ICM42688P:
     case GYRO_IIM42652:
     case GYRO_IIM42653:
+    case GYRO_ICM40608:
         if (icm426xxSpiGyroDetect(dev)) {
             switch (dev->mpuDetectionResult.sensor) {
             case ICM_42605_SPI:
@@ -447,6 +452,10 @@ STATIC_UNIT_TESTED gyroHardware_e gyroDetect(gyroDev_t *dev)
                 break;
             case IIM_42653_SPI:
                 gyroHardware = GYRO_IIM42653;
+                break;
+            case ICM_40608_SPI:
+                // Report as ICM40609D so BF Configurator shows a recognizable name.
+                gyroHardware = GYRO_ICM40609D;
                 break;
             default:
                 gyroHardware = GYRO_NONE;
@@ -509,6 +518,34 @@ STATIC_UNIT_TESTED gyroHardware_e gyroDetect(gyroDev_t *dev)
     case GYRO_LSM6DSV16X:
         if (lsm6dsv16xSpiGyroDetect(dev)) {
             gyroHardware = GYRO_LSM6DSV16X;
+            break;
+        }
+        FALLTHROUGH;
+#endif
+
+#ifdef USE_ACCGYRO_LSM6DSK320X
+    case GYRO_LSM6DSK320X:
+        if (lsm6dsk320xSpiGyroDetect(dev)) {
+            // Report as LSM6DSV16X so older Configurators (which don't know LSM6DSK320X enum index) display it correctly.
+            gyroHardware = GYRO_LSM6DSV16X;
+            break;
+        }
+        FALLTHROUGH;
+#endif
+
+#ifdef USE_ACCGYRO_SCS3304
+    case GYRO_SCS3304:
+        if (scs3304SpiGyroDetect(dev)) {
+            gyroHardware = GYRO_SCS3304;
+            break;
+        }
+        FALLTHROUGH;
+#endif
+
+#ifdef USE_ACCGYRO_SCS3302
+    case GYRO_SCS3302:
+        if (scs3302SpiGyroDetect(dev)) {
+            gyroHardware = GYRO_SCS3302;
             break;
         }
         FALLTHROUGH;

@@ -165,6 +165,10 @@ const char * const lookupTableAccHardware[] = {
     "ICM45686",
     "ICM40609D",
     "IIM42652",
+    "LSM6DSK320X",
+    "ICM40608",
+    "SCS3304",
+    "SCS3302",
     "VIRTUAL"
 };
 
@@ -193,6 +197,10 @@ const char * const lookupTableGyroHardware[] = {
     "ICM45686",
     "ICM40609D",
     "IIM42652",
+    "LSM6DSK320X",
+    "ICM40608",
+    "SCS3304",
+    "SCS3302",
     "VIRTUAL"
 };
 

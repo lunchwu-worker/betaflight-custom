@@ -66,6 +66,11 @@ typedef enum {
     GYRO_ICM45686,
     GYRO_ICM40609D,
     GYRO_IIM42652,
+    // 4.6.0 移植：320X / SCS3304 / SCS3302
+    GYRO_LSM6DSK320X,
+    GYRO_ICM40608,
+    GYRO_SCS3304,
+    GYRO_SCS3302,
     GYRO_VIRTUAL
 } gyroHardware_e;
 

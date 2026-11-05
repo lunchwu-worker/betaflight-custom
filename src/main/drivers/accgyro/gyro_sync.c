@@ -83,6 +83,22 @@ uint16_t gyroSetSampleRate(gyroDev_t *gyro)
             accSampleRateHz = 833;
             break;
 #endif
+        // 4.6.0 移植：SCS3304 / SCS3302 采样率
+#ifdef USE_ACCGYRO_SCS3304
+        case SCS3304_SPI:
+            gyro->gyroRateKHz = GYRO_RATE_6664_Hz;
+            gyroSampleRateHz = 6664;
+            accSampleRateHz = 833;
+            break;
+#endif
+#ifdef USE_ACCGYRO_SCS3302
+        case SCS3302_SPI:
+            // 与新版一致：3840Hz 采样（枚举取最接近的 3200Hz 档）
+            gyro->gyroRateKHz = GYRO_RATE_3200_Hz;
+            gyroSampleRateHz = 3840;
+            accSampleRateHz = 480;
+            break;
+#endif
         case ICM_45686_SPI:
         case ICM_45605_SPI:
             gyro->gyroRateKHz = GYRO_RATE_6400_Hz;
