@@ -359,6 +359,7 @@ void adcInit(const adcConfig_t *config)
     // Configure ADCx with inputs
 
     int dmaBufferIndex = 0;
+    bool adcDeviceReady[ADCDEV_COUNT] = { false };
 
     for (int dev = 0; dev < ADCDEV_COUNT; dev++) {
         adcDevice_t *adc = &adcDevice[dev];
@@ -411,14 +412,16 @@ void adcInit(const adcConfig_t *config)
         // dmaSpec is NULL when this ADC device has no DMA option configured
         // (e.g. ADC2 for internal VBAT when only ADC1_DMA_OPT is set). Bail out
         // before dereferencing it — otherwise dmaSpec->ref faults at address 4.
+        // Only skip this device: returning here would leave the ADCs configured
+        // so far unstarted (ADEN never set), reading 0 V on every channel.
         if (!dmaSpec) {
-            return;
+            continue;
         }
 
         dmaIdentifier_e dmaIdentifier = dmaGetIdentifier(dmaSpec->ref);
 
         if (!dmaAllocate(dmaIdentifier, OWNER_ADC, RESOURCE_INDEX(dev))) {
-            return;
+            continue;
         }
 
         adc->DmaHandle.Instance                 = (DMA_Channel_TypeDef *)dmaSpec->ref;
@@ -427,7 +430,7 @@ void adcInit(const adcConfig_t *config)
         dmaIdentifier_e dmaIdentifier = dmaGetIdentifier(adc->dmaResource);
 
         if (!dmaAllocate(dmaIdentifier, OWNER_ADC, RESOURCE_INDEX(dev))) {
-            return;
+            continue;
         }
 
         adc->DmaHandle.Instance                 = (DMA_ARCH_TYPE *)adc->dmaResource;
@@ -494,6 +497,8 @@ void adcInit(const adcConfig_t *config)
 
         // Associate the DMA handle
         __HAL_LINKDMA(&adc->ADCHandle, DMA_Handle, adc->DmaHandle);
+
+        adcDeviceReady[dev] = true;
     }
 
     // Start channels.
@@ -510,9 +515,10 @@ void adcInit(const adcConfig_t *config)
             continue;
         }
 
-        // Start conversion in DMA mode
+        // Start conversion in DMA mode (skip devices that got no DMA channel, but
+        // keep their slots in the conversion buffer so dmaIndex stays valid)
 
-        if (HAL_ADC_Start_DMA(&adc->ADCHandle, (uint32_t *)&adcConversionBuffer[dmaBufferIndex], popcount(adc->channelBits)) != HAL_OK) {
+        if (adcDeviceReady[dev] && HAL_ADC_Start_DMA(&adc->ADCHandle, (uint32_t *)&adcConversionBuffer[dmaBufferIndex], popcount(adc->channelBits)) != HAL_OK) {
             errorHandler();
         }
 

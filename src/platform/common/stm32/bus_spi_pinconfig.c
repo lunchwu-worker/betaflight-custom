@@ -377,6 +377,7 @@ const spiHardware_t spiHardware[] = {
         },
         .rcc = RCC_APB2(SPI4),
     },
+#ifdef SPI5
     {
         .device = SPIDEV_5,
         .reg = (spiResource_t *)SPI5,
@@ -394,6 +395,8 @@ const spiHardware_t spiHardware[] = {
         },
         .rcc = RCC_APB3(SPI5),
     },
+#endif
+#ifdef SPI6
     {
         .device = SPIDEV_6,
         .reg = (spiResource_t *)SPI6,
@@ -414,6 +417,7 @@ const spiHardware_t spiHardware[] = {
         },
         .rcc = RCC_APB2(SPI6),
     },
+#endif
 #endif
 #ifdef STM32N6
     // AF map: DS14791 Rev 9 Table 19/20 (mirrored in ~/src/ref/n6_af.md).

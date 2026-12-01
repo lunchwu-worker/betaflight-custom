@@ -110,7 +110,7 @@ void systemResetToBootloader(bootloaderRequestType_e requestType)
 // (0x0BF80000): reading the initial SP / reset vector from the region base lands
 // on garbage, so the software `bl`/MSP DFU request never enters the bootloader
 // while the hardware BOOT pin still works (the ROM handles that path itself).
-#if defined(STM32H562xx) || defined(STM32H563xx) || defined(STM32H573xx)
+#if defined(STM32H562xx) || defined(STM32H563xx) || defined(STM32H573xx) || defined(STM32H523xx) || defined(STM32H533xx)
 #define SYSMEMBOOT_VECTOR_TABLE ((uint32_t *)0x0BF97000)
 #elif defined(STM32H503xx)
 #define SYSMEMBOOT_VECTOR_TABLE ((uint32_t *)0x0BF87000)

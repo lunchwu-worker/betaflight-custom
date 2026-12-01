@@ -369,7 +369,11 @@ void i2cInit(i2cDevice_e device)
     // H5 Clock sources:
     //   I2C12  : PCLK1 (APB1)
     //   I2C34  : PCLK3 (APB3)
+#if defined(I2C4)
     i2cPclk = (I2Cx == I2C3 || I2Cx == I2C4) ? HAL_RCC_GetPCLK3Freq() : HAL_RCC_GetPCLK1Freq();
+#else
+    i2cPclk = (I2Cx == I2C3) ? HAL_RCC_GetPCLK3Freq() : HAL_RCC_GetPCLK1Freq();
+#endif
 #elif defined(STM32N6)
     // N6 Clock sources:
     //   I2C123 : PCLK1 (APB1)

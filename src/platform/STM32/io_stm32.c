@@ -96,7 +96,9 @@ const struct ioPortDef_s ioPortDefs[] = {
     { RCC_AHB2(GPIOF) },
     { RCC_AHB2(GPIOG) },
     { RCC_AHB2(GPIOH) },
+#if defined(GPIOI)
     { RCC_AHB2(GPIOI) },
+#endif
 };
 #elif defined(STM32N6)
 // Index by IO_GPIOPortIdx() -- (GPIO_BASE - GPIOA_BASE) >> 10. The N6 GPIO

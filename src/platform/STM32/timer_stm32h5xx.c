@@ -44,11 +44,19 @@ const timerDef_t timerDefinitions[HARDWARE_TIMER_DEFINITION_COUNT] = {
     { .TIMx = TIM7,  .rcc = RCC_APB1L(TIM7),  .inputIrq = TIM7_IRQn},
     { .TIMx = TIM8,  .rcc = RCC_APB2(TIM8),   .inputIrq = TIM8_CC_IRQn},
     { .TIMx = TIM12, .rcc = RCC_APB1L(TIM12), .inputIrq = TIM12_IRQn},
+#if USED_TIMERS & TIM_N(13)
     { .TIMx = TIM13, .rcc = RCC_APB1L(TIM13), .inputIrq = TIM13_IRQn},
+#endif
+#if USED_TIMERS & TIM_N(14)
     { .TIMx = TIM14, .rcc = RCC_APB1L(TIM14), .inputIrq = TIM14_IRQn},
+#endif
     { .TIMx = TIM15, .rcc = RCC_APB2(TIM15),  .inputIrq = TIM15_IRQn},
+#if USED_TIMERS & TIM_N(16)
     { .TIMx = TIM16, .rcc = RCC_APB2(TIM16),  .inputIrq = TIM16_IRQn},
+#endif
+#if USED_TIMERS & TIM_N(17)
     { .TIMx = TIM17, .rcc = RCC_APB2(TIM17),  .inputIrq = TIM17_IRQn},
+#endif
 };
 
 #if defined(USE_TIMER_MGMT)
@@ -77,8 +85,12 @@ const timerHardware_t fullTimerHardware[FULL_TIMER_CHANNEL_COUNT] = {
     DEF_TIM(TIM8, CH1N, PA5, 0, 0, 0), // AF3
     DEF_TIM(TIM8, CH1N, PA7, 0, 0, 0),
 
+#if USED_TIMERS & TIM_N(13)
     DEF_TIM(TIM13, CH1, PA6, 0, 0, 0), // AF9
+#endif
+#if USED_TIMERS & TIM_N(14)
     DEF_TIM(TIM14, CH1, PA7, 0, 0, 0),
+#endif
 
     DEF_TIM(TIM15, CH1N, PA1, 0, 0, 0), // AF4
     DEF_TIM(TIM15, CH1, PA2, 0, 0, 0),
@@ -88,10 +100,18 @@ const timerHardware_t fullTimerHardware[FULL_TIMER_CHANNEL_COUNT] = {
     DEF_TIM(TIM1, CH2N, PB0, 0, 0, 0), // AF1
     DEF_TIM(TIM1, CH3N, PB1, 0, 0, 0),
     DEF_TIM(TIM2, CH2, PB3, 0, 0, 0),
+#if USED_TIMERS & TIM_N(16)
     DEF_TIM(TIM16, CH1N, PB6, 0, 0, 0),
+#endif
+#if USED_TIMERS & TIM_N(17)
     DEF_TIM(TIM17, CH1N, PB7, 0, 0, 0),
+#endif
+#if USED_TIMERS & TIM_N(16)
     DEF_TIM(TIM16, CH1, PB8, 0, 0, 0),
+#endif
+#if USED_TIMERS & TIM_N(17)
     DEF_TIM(TIM17, CH1, PB9, 0, 0, 0),
+#endif
     DEF_TIM(TIM2, CH3, PB10, 0, 0, 0),
     DEF_TIM(TIM2, CH4, PB11, 0, 0, 0),
     DEF_TIM(TIM1, CH1N, PB13, 0, 0, 0),
@@ -145,13 +165,25 @@ const timerHardware_t fullTimerHardware[FULL_TIMER_CHANNEL_COUNT] = {
     DEF_TIM(TIM15, CH2, PE6, 0, 0, 0),
 
 // Port F
+#if USED_TIMERS & TIM_N(16)
     DEF_TIM(TIM16, CH1, PF6, 0, 0, 0), // AF1
+#endif
+#if USED_TIMERS & TIM_N(17)
     DEF_TIM(TIM17, CH1, PF7, 0, 0, 0),
+#endif
+#if USED_TIMERS & TIM_N(16)
     DEF_TIM(TIM16, CH1N, PF8, 0, 0, 0), // AF3
+#endif
+#if USED_TIMERS & TIM_N(17)
     DEF_TIM(TIM17, CH1N, PF9, 0, 0, 0),
+#endif
 
+#if USED_TIMERS & TIM_N(13)
     DEF_TIM(TIM13, CH1, PF8, 0, 0, 0), // AF9 (WAS TIM13_CH1N)
+#endif
+#if USED_TIMERS & TIM_N(14)
     DEF_TIM(TIM14, CH1, PF9, 0, 0, 0), // AF9 (WAS TIM14_CH1N)
+#endif
 
 // Port H
 

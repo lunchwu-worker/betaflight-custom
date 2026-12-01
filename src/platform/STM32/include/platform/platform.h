@@ -102,7 +102,7 @@
 #define RCC_RSR_SFTRSTF         RCC_RSR_SFT1RSTF
 #endif
 
-#elif defined(STM32H563xx) || defined(STM32H562xx)
+#elif defined(STM32H563xx) || defined(STM32H562xx) || defined(STM32H523xx)
 #include "stm32h5xx.h"
 #include "stm32h5xx_hal.h"
 #include "system_stm32h5xx.h"

@@ -137,6 +137,15 @@ DEFAULT_LD_SCRIPT   = $(LINKER_DIR)/stm32_flash_h5xx_2m.ld
 STARTUP_SRC         = STM32/startup/startup_stm32h563xx.s
 MCU_FLASH_SIZE     := 2048
 DEVICE_FLAGS       += -DMAX_MPU_REGIONS=16
+#
+# H523xx : 512K FLASH (xE), 272KB SRAM
+#
+else ifeq ($(TARGET_MCU),STM32H523xx)
+DEVICE_FLAGS       += -DSTM32H523xx
+DEFAULT_LD_SCRIPT   = $(LINKER_DIR)/stm32_flash_h5xx_512k.ld
+STARTUP_SRC         = STM32/startup/startup_stm32h523xx.s
+MCU_FLASH_SIZE     := 512
+DEVICE_FLAGS       += -DMAX_MPU_REGIONS=8
 # end H5xx
 else
 $(error Unknown MCU for STM32H5 target)

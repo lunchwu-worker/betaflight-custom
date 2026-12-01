@@ -433,8 +433,10 @@ static const dmaPeripheralMapping_t dmaPeripheralMapping[] = {
     REQMAP_DIR(SPI, 3, SDI),
     REQMAP_DIR(SPI, 4, SDO),
     REQMAP_DIR(SPI, 4, SDI),
+#ifdef SPI5
     REQMAP_DIR(SPI, 5, SDO),
     REQMAP_DIR(SPI, 5, SDI),
+#endif
 #endif // USE_SPI
 
 #ifdef USE_ADC
@@ -486,8 +488,12 @@ static const dmaPeripheralMapping_t dmaPeripheralMapping[] = {
     REQMAP_TIMUP(TIMUP, 7),
     REQMAP_TIMUP(TIMUP, 8),
     REQMAP_TIMUP(TIMUP, 15),
+#if TIMUP_TIMERS & TIM_N(16)
     REQMAP_TIMUP(TIMUP, 16),
+#endif
+#if TIMUP_TIMERS & TIM_N(17)
     REQMAP_TIMUP(TIMUP, 17),
+#endif
 #endif
 };
 
@@ -526,8 +532,12 @@ static const dmaTimerMapping_t dmaTimerMapping[] = {
     REQMAP_TIM(TIM8, CH3),
     REQMAP_TIM(TIM8, CH4),
     REQMAP_TIM(TIM15, CH1),
+#if USED_TIMERS & TIM_N(16)
     REQMAP_TIM(TIM16, CH1),
+#endif
+#if USED_TIMERS & TIM_N(17)
     REQMAP_TIM(TIM17, CH1),
+#endif
 };
 
 #undef TC
