@@ -866,12 +866,13 @@
 #define LSM6DSV16X_READY                    0
 
 #define LSM6DSK320X_WHO_AM_I_CONST          (0x75)
+#define LSM6DSV320X_WHO_AM_I_CONST          (0x73)
 
 uint8_t lsm6dsk320xSpiDetect(const extDevice_t *dev)
 {
     const uint8_t whoAmI = spiReadRegMsk(dev, LSM6DSV_WHO_AM_I);
 
-    if (whoAmI != LSM6DSK320X_WHO_AM_I_CONST) {
+    if (whoAmI != LSM6DSK320X_WHO_AM_I_CONST && whoAmI != LSM6DSV320X_WHO_AM_I_CONST) {
         return MPU_NONE;
     }
 
