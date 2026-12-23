@@ -28,6 +28,8 @@
 
 #include "accgyro_spi_lsm6dsv16x.h"
 
+#include "common/utils.h"
+
 #include "drivers/time.h"
 #include "sensors/gyro.h"
 #include "drivers/time.h"
@@ -866,12 +868,13 @@
 #define LSM6DSV16X_READY                    0
 
 #define LSM6DSK320X_WHO_AM_I_CONST          (0x75)
+#define LSM6DSV320X_WHO_AM_I_CONST          (0x73)
 
 uint8_t lsm6dsk320xSpiDetect(const extDevice_t *dev)
 {
     const uint8_t whoAmI = spiReadRegMsk(dev, LSM6DSV_WHO_AM_I);
 
-    if (whoAmI != LSM6DSK320X_WHO_AM_I_CONST) {
+    if (whoAmI != LSM6DSK320X_WHO_AM_I_CONST && whoAmI != LSM6DSV320X_WHO_AM_I_CONST) {
         return MPU_NONE;
     }
 
@@ -898,6 +901,53 @@ static void lsm6dsv16xAccInit(accDev_t *acc)
 static inline int16_t lsm6dsv16xDecodeSample(const uint8_t *buf)
 {
     return (int16_t)((((uint16_t)buf[1]) << 8) | buf[0]);
+}
+
+#ifdef USE_DMA
+static busStatus_e lsm6dsv16xDmaCallback(uintptr_t arg)
+{
+    gyroDev_t *gyro = (gyroDev_t *)arg;
+    const int16_t *sample = (const int16_t *)(const void *)&gyro->dev.rxBuf[2];
+
+    // An odd sequence marks publication in progress. Atomic accesses and the
+    // sequence check also protect readers from interruption by this callback.
+    __atomic_add_fetch(&gyro->lsm6dsvDmaSequence, 1, __ATOMIC_RELAXED);
+    __atomic_thread_fence(__ATOMIC_RELEASE);
+    for (unsigned i = 0; i < ARRAYLEN(gyro->lsm6dsvDmaSample); i++) {
+        __atomic_store_n(&gyro->lsm6dsvDmaSample[i], sample[i], __ATOMIC_RELAXED);
+    }
+    __atomic_add_fetch(&gyro->lsm6dsvDmaSequence, 1, __ATOMIC_RELEASE);
+    __atomic_store_n(&gyro->lsm6dsvDmaReady, true, __ATOMIC_RELEASE);
+
+    return mpuIntCallback(arg);
+}
+#endif
+
+static bool lsm6dsv16xReadDmaSample(const gyroDev_t *gyro, unsigned offset, int16_t *data)
+{
+    if (!__atomic_load_n(&gyro->lsm6dsvDmaReady, __ATOMIC_ACQUIRE)) {
+        return false;
+    }
+
+    // Retry a publication that interrupted the copy, but never wait for an ISR.
+    for (unsigned attempt = 0; attempt < 2; attempt++) {
+        const uint32_t sequence = __atomic_load_n(&gyro->lsm6dsvDmaSequence, __ATOMIC_ACQUIRE);
+        if (sequence & 1) {
+            return false;
+        }
+
+        int16_t sample[XYZ_AXIS_COUNT];
+        for (unsigned axis = 0; axis < XYZ_AXIS_COUNT; axis++) {
+            sample[axis] = __atomic_load_n(&gyro->lsm6dsvDmaSample[offset + axis], __ATOMIC_RELAXED);
+        }
+        __atomic_thread_fence(__ATOMIC_ACQUIRE);
+        if (sequence == __atomic_load_n(&gyro->lsm6dsvDmaSequence, __ATOMIC_RELAXED)) {
+            memcpy(data, sample, sizeof(sample));
+            return true;
+        }
+    }
+
+    return false;
 }
 
 static FAST_CODE bool lsm6dsv16xAccReadSPI(accDev_t *acc)
@@ -928,17 +978,7 @@ static FAST_CODE bool lsm6dsv16xAccReadSPI(accDev_t *acc)
     }
 
     case GYRO_EXTI_INT_DMA:
-    {
-        // If read was triggered in interrupt don't bother waiting. The worst that could happen is that we pick
-        // up an old value.
-
-        // This data was read from the gyro, which is the same SPI device as the acc
-        const uint8_t *rx = &acc->gyro->dev.rxBuf[1];
-        acc->ADCRaw[X] = lsm6dsv16xDecodeSample(&rx[7]);  // 0=dummy, 1..6=gyro, 7..12=acc data (OUTX/Y/Z_A)
-        acc->ADCRaw[Y] = lsm6dsv16xDecodeSample(&rx[9]);
-        acc->ADCRaw[Z] = lsm6dsv16xDecodeSample(&rx[11]);
-        break;
-    }
+        return lsm6dsv16xReadDmaSample(acc->gyro, XYZ_AXIS_COUNT, acc->ADCRaw);
 
     case GYRO_EXTI_INIT:
     default:
@@ -1018,7 +1058,8 @@ static void lsm6dsk320xGyroInit(gyroDev_t *gyro)
 
     // Enable 2000 deg/s sensitivity and selected LPF1 filter setting
     // Set the LPF1 filter bandwidth
-    spiWriteReg(dev, LSM6DSV_CTRL6,
+    // 320X FS_G is only bits [2:0]; bit 3 must be 1 (DS15060 Table 64, reset value 0x08).
+    spiWriteReg(dev, LSM6DSV_CTRL6, 0x08 |
                 LSM6DSV_ENCODE_BITS(lsm6dsk320xLPF1BandwidthOptions[gyroConfig()->gyro_hardware_lpf],
                                     LSM6DSV_CTRL6_LPF1_G_BW_MASK,
                                     LSM6DSV_CTRL6_LPF1_G_BW_SHIFT) |
@@ -1145,6 +1186,8 @@ static FAST_CODE bool lsm6dsv16xGyroReadSPI(gyroDev_t *gyro)
     {
         // Initialise the tx buffer to all 0xff
         memset(gyro->dev.txBuf, 0xff, 16);
+        __atomic_store_n(&gyro->lsm6dsvDmaSequence, 0, __ATOMIC_RELAXED);
+        __atomic_store_n(&gyro->lsm6dsvDmaReady, false, __ATOMIC_RELAXED);
 
         // Check that minimum number of interrupts have been detected
 
@@ -1157,7 +1200,7 @@ static FAST_CODE bool lsm6dsv16xGyroReadSPI(gyroDev_t *gyro)
                 gyro->dev.txBuf[0] = LSM6DSV_OUTX_L_G | 0x80;
                 // Read three words of gyro data immediately followed by three words (6 bytes) of acc data
                 gyro->segments[0].len = sizeof(uint8_t) + 6 * sizeof(int16_t);
-                gyro->segments[0].callback = mpuIntCallback;
+                gyro->segments[0].callback = lsm6dsv16xDmaCallback;
                 gyro->segments[0].u.buffers.txData = gyro->dev.txBuf;
                 gyro->segments[0].u.buffers.rxData = &gyro->dev.rxBuf[1];
                 gyro->segments[0].negateCS = true;
@@ -1199,15 +1242,7 @@ static FAST_CODE bool lsm6dsv16xGyroReadSPI(gyroDev_t *gyro)
     }
 
     case GYRO_EXTI_INT_DMA:
-    {
-        // If read was triggered in interrupt don't bother waiting. The worst that could happen is that we pick
-        // up an old value.
-        const uint8_t *rx = &gyro->dev.rxBuf[1]; // rx[0] = dummy read per datasheet §5.1 (SPI)
-        gyro->gyroADCRaw[X] = lsm6dsv16xDecodeSample(&rx[1]);
-        gyro->gyroADCRaw[Y] = lsm6dsv16xDecodeSample(&rx[3]);
-        gyro->gyroADCRaw[Z] = lsm6dsv16xDecodeSample(&rx[5]);
-        break;
-    }
+        return lsm6dsv16xReadDmaSample(gyro, 0, gyro->gyroADCRaw);
 
     default:
         break;

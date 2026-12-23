@@ -50,6 +50,7 @@
 #include "drivers/accgyro/accgyro_spi_icm456xx.h"
 #include "drivers/accgyro/accgyro_spi_icm56686.h"
 #include "drivers/accgyro/accgyro_spi_icm40609.h"
+#include "drivers/accgyro/accgyro_spi_icm42607.h"
 
 #include "drivers/accgyro/accgyro_spi_l3gd20.h"
 #include "drivers/accgyro/accgyro_spi_lsm6dso.h"
@@ -326,6 +327,8 @@ void gyroInitSensor(gyroSensor_t *gyroSensor, const gyroDeviceConfig_t *config)
     case GYRO_LSM6DSO:
     case GYRO_LSM6DSV16X:
     case GYRO_LSM6DSK320X:
+    case GYRO_SCS3304:
+    case GYRO_SCS3302:
     case GYRO_ICM42622P:
     case GYRO_ICM42686P:
     case GYRO_ICM42688P:
@@ -565,6 +568,33 @@ STATIC_UNIT_TESTED gyroHardware_e gyroDetect(gyroDev_t *dev)
     case GYRO_ICM40609D:
         if (icm40609SpiGyroDetect(dev)) {
             gyroHardware = GYRO_ICM40609D;
+            break;
+        }
+        FALLTHROUGH;
+#endif
+
+#ifdef USE_ACCGYRO_SCS3304
+    case GYRO_SCS3304:
+        if (scs3304SpiGyroDetect(dev)) {
+            gyroHardware = GYRO_SCS3304;
+            break;
+        }
+        FALLTHROUGH;
+#endif
+
+#ifdef USE_ACCGYRO_SCS3302
+    case GYRO_SCS3302:
+        if (scs3302SpiGyroDetect(dev)) {
+            gyroHardware = GYRO_SCS3302;
+            break;
+        }
+        FALLTHROUGH;
+#endif
+
+#ifdef USE_ACCGYRO_ICM42607
+    case GYRO_ICM42607:
+        if (icm42607SpiGyroDetect(dev)) {
+            gyroHardware = GYRO_ICM42607;
             break;
         }
         FALLTHROUGH;

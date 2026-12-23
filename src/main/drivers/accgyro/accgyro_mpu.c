@@ -60,6 +60,7 @@
 #include "drivers/accgyro/accgyro_spi_lsm6dsv16x.h"
 #include "drivers/accgyro/accgyro_mpu.h"
 #include "drivers/accgyro/accgyro_spi_icm40609.h"
+#include "drivers/accgyro/accgyro_spi_icm42607.h"
 
 #include "pg/pg.h"
 #include "pg/gyrodev.h"
@@ -359,6 +360,12 @@ static gyroSpiDetectFn_t gyroSpiDetectFnTable[] = {
 #ifdef USE_ACCGYRO_LSM6DSK320X
     lsm6dsk320xSpiDetect,
 #endif
+#ifdef USE_ACCGYRO_SCS3304
+    scs3304SpiDetect,
+#endif
+#ifdef USE_ACCGYRO_SCS3302
+    scs3302SpiDetect,
+#endif
 #ifdef USE_GYRO_SPI_ICM20689
     icm20689SpiDetect,  // icm20689SpiDetect detects ICM20602 and ICM20689
 #endif
@@ -397,6 +404,9 @@ static gyroSpiDetectFn_t gyroSpiDetectFnTable[] = {
 #endif
 #ifdef USE_ACCGYRO_ICM40609D
     icm40609SpiDetect,
+#endif
+#ifdef USE_ACCGYRO_ICM42607
+    icm42607SpiDetect,
 #endif
     NULL // Avoid an empty array
 };

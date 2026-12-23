@@ -76,11 +76,19 @@ uint16_t gyroSetSampleRate(gyroDev_t *gyro)
             gyroSampleRateHz = 9000;
             accSampleRateHz = 1125;
             break;
-#ifdef USE_ACCGYRO_LSM6DSO
+#if defined(USE_ACCGYRO_LSM6DSO) || defined(USE_ACCGYRO_SCS3304)
         case LSM6DSO_SPI:
+        case SCS3304_SPI:
             gyro->gyroRateKHz = GYRO_RATE_6664_Hz;
             gyroSampleRateHz = 6664;   // Yes, this is correct per the datasheet. Will effectively round to 150us and 6.67KHz.
             accSampleRateHz = 833;
+            break;
+#endif
+#ifdef USE_ACCGYRO_SCS3302
+        case SCS3302_SPI:
+            gyro->gyroRateKHz = GYRO_RATE_3840_Hz;
+            gyroSampleRateHz = 3840;
+            accSampleRateHz = 480;
             break;
 #endif
         case ICM_45686_SPI:
@@ -88,6 +96,11 @@ uint16_t gyroSetSampleRate(gyroDev_t *gyro)
         case ICM_56686_SPI:
             gyro->gyroRateKHz = GYRO_RATE_6400_Hz;
             gyroSampleRateHz = 6400;
+            accSampleRateHz = 1600;
+            break;
+        case ICM_42607_SPI:
+            gyro->gyroRateKHz = GYRO_RATE_1600_Hz;
+            gyroSampleRateHz = 1600;
             accSampleRateHz = 1600;
             break;
         default:

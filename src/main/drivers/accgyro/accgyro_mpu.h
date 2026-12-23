@@ -56,6 +56,7 @@
 #define LSM6DSK320X_WHO_AM_I_CONST          (0x75)
 #define ICM40609_WHO_AM_I_CONST             (0x3B)
 #define ICM40608_WHO_AM_I_CONST             (0x39)
+#define ICM42607_WHO_AM_I_CONST             (0x60)
 
 // RA = Register Address
 
@@ -227,7 +228,10 @@ typedef enum {
     ICM_45686_SPI,
     ICM_56686_SPI,
     ICM_40609_SPI,
-    ICM_40608_SPI
+    ICM_40608_SPI,
+    ICM_42607_SPI,
+    SCS3304_SPI,
+    SCS3302_SPI
 } mpuSensor_e;
 
 typedef enum {

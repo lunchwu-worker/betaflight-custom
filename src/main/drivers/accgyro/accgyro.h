@@ -71,6 +71,9 @@ typedef enum {
     GYRO_ICM42686P,
     GYRO_ICM56686,
     GYRO_VIRTUAL,
+    GYRO_ICM42607,
+    GYRO_SCS3304,
+    GYRO_SCS3302,
     GYRO_HARDWARE_COUNT
 } gyroHardware_e;
 
@@ -87,7 +90,9 @@ typedef enum {
 typedef enum {
     GYRO_RATE_1_kHz,
     GYRO_RATE_1100_Hz,
+    GYRO_RATE_1600_Hz,
     GYRO_RATE_3200_Hz,
+    GYRO_RATE_3840_Hz,
     GYRO_RATE_6400_Hz,
     GYRO_RATE_6664_Hz,
     GYRO_RATE_8_kHz,
@@ -129,6 +134,9 @@ typedef struct gyroDev_s {
     int32_t gyroShortPeriod;
     int32_t gyroDmaMaxDuration;
     busSegment_t segments[2];
+    uint32_t lsm6dsvDmaSequence;
+    int16_t lsm6dsvDmaSample[2 * XYZ_AXIS_COUNT];
+    bool lsm6dsvDmaReady;
     volatile bool dataReady;
     bool gyro_high_fsr;
     uint8_t hardware_lpf;
