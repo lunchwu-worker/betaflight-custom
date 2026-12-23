@@ -49,6 +49,7 @@
 #include "drivers/accgyro/accgyro_spi_icm426xx.h"
 #include "drivers/accgyro/accgyro_spi_icm456xx.h"
 #include "drivers/accgyro/accgyro_spi_icm40609.h"
+#include "drivers/accgyro/accgyro_spi_icm42607.h"
 
 #include "drivers/accgyro/accgyro_spi_lsm6dso.h"
 #include "drivers/accgyro/accgyro_spi_lsm6dsv16x.h"
@@ -339,6 +340,15 @@ retry:
     case ACC_ICM40609D:
         if (icm40609SpiAccDetect(dev)) {
             accHardware = ACC_ICM40609D;
+            break;
+        }
+        FALLTHROUGH;
+#endif
+
+#ifdef USE_ACCGYRO_ICM42607
+    case ACC_ICM42607:
+        if (icm42607SpiAccDetect(dev)) {
+            accHardware = ACC_ICM42607;
             break;
         }
         FALLTHROUGH;

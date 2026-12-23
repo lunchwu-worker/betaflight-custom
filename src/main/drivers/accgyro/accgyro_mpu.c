@@ -59,6 +59,7 @@
 #include "drivers/accgyro/accgyro_spi_lsm6dsv16x.h"
 #include "drivers/accgyro/accgyro_mpu.h"
 #include "drivers/accgyro/accgyro_spi_icm40609.h"
+#include "drivers/accgyro/accgyro_spi_icm42607.h"
 
 #include "pg/pg.h"
 #include "pg/gyrodev.h"
@@ -390,6 +391,9 @@ static gyroSpiDetectFn_t gyroSpiDetectFnTable[] = {
 #endif
 #ifdef USE_ACCGYRO_SCS3302
     scs3302SpiDetect,
+#endif
+#ifdef USE_ACCGYRO_ICM42607
+    icm42607SpiDetect,
 #endif
     NULL // Avoid an empty array
 };
