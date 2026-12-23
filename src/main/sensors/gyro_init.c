@@ -536,8 +536,7 @@ STATIC_UNIT_TESTED gyroHardware_e gyroDetect(gyroDev_t *dev)
 #ifdef USE_ACCGYRO_LSM6DSK320X
     case GYRO_LSM6DSK320X:
         if (lsm6dsk320xSpiGyroDetect(dev)) {
-            // Report as LSM6DSV16X so older Configurators (which don't know LSM6DSK320X enum index) display it correctly.
-            gyroHardware = GYRO_LSM6DSV16X;
+            gyroHardware = GYRO_LSM6DSK320X;
             break;
         }
         FALLTHROUGH;

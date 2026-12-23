@@ -323,8 +323,7 @@ retry:
 #ifdef USE_ACCGYRO_LSM6DSK320X
     case ACC_LSM6DSK320X:
         if (lsm6dsk320xSpiAccDetect(dev)) {
-            // Report as LSM6DSV16X so older Configurators (which don't know LSM6DSK320X enum index) display it correctly.
-            accHardware = ACC_LSM6DSV16X;
+            accHardware = ACC_LSM6DSK320X;
             break;
         }
         FALLTHROUGH;
